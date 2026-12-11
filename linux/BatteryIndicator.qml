@@ -1,6 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
+import QtQuick.Controls.Material
 
 // BatteryIndicator.qml
 Rectangle {
@@ -11,28 +12,21 @@ Rectangle {
     property bool isCharging: false
     property string indicator: "" // "L" or "R"
     
-    readonly property bool darkMode: {
-        return palette.window.hslLightness < palette.windowText.hslLightness;
-    }
+    readonly property bool darkMode: Material.theme === Material.Dark
 
     readonly property color batteryLowColor: "#FF453A"
     readonly property color batteryMediumColor: "#FFD60A"
     readonly property color batteryHighColor: "#30D158"
     readonly property color chargingColor: "#30D158"
-    readonly property color backgroundColor: palette.buttonText
-    readonly property color indicatorTextColor: palette.window
-    readonly property color textColor: palette.text
+    readonly property color backgroundColor: Material.foreground
+    readonly property color indicatorTextColor: darkMode ? "#1f1f23" : "#ffffff"
+    readonly property color textColor: Material.foreground
     readonly property color borderColor: darkMode ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(0, 0, 0, 0.3)
 
     // Size parameters
     width: 85
     height: 40
     color: "transparent"
-
-    // System palette
-    SystemPalette {
-        id: palette
-    }
 
     // Battery level color based on percentage
     readonly property color levelColor: {
@@ -104,6 +98,11 @@ Rectangle {
             Canvas {
                 id: chargingBolt
                 visible: root.isCharging
+                onVisibleChanged: requestPaint()
+                Connections {
+                    target: root
+                    function onDarkModeChanged() { chargingBolt.requestPaint() }
+                }
                 width: 14
                 height: 14
                 anchors.centerIn: batteryBody

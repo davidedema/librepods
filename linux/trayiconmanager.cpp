@@ -127,7 +127,10 @@ void TrayIconManager::updateIconFromBattery(const QString &status)
     QPixmap pixmap(32, 32);
     pixmap.fill(Qt::transparent);
     QPainter painter(&pixmap);
-    painter.setPen(QApplication::palette().color(QPalette::WindowText));
+    painter.setRenderHint(QPainter::TextAntialiasing);
+    // Always white: the tray/top bar is dark on most desktops (e.g. GNOME),
+    // while the app palette's text color can be black
+    painter.setPen(Qt::white);
     painter.setFont(QFont("Arial", 12, QFont::Bold));
     painter.drawText(pixmap.rect(), Qt::AlignCenter, QString::number(minLevel) + "%");
     painter.end();

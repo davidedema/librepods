@@ -3,6 +3,7 @@
 #include <QLocalSocket>
 #include <QApplication>
 #include <QQmlApplicationEngine>
+#include <QQuickStyle>
 #include <QQmlContext>
 #include <QBluetoothLocalDevice>
 #include <QBluetoothSocket>
@@ -1024,6 +1025,9 @@ int main(int argc, char *argv[]) {
         if (QString(argv[i]) == "--hide")
             hideOnStart = true;
     }
+
+    // Use the Material style so the UI looks consistent and modern on every desktop
+    QQuickStyle::setStyle("Material");
 
     QQmlApplicationEngine engine;
     qmlRegisterType<Battery>("me.kavishdevar.Battery", 1, 0, "Battery");

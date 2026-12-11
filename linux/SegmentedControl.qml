@@ -1,7 +1,8 @@
 pragma ComponentBehavior: Bound
 
-import QtQuick 2.15
-import QtQuick.Controls 2.15
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
 
 Control {
     id: root
@@ -10,21 +11,18 @@ Control {
     property var model: ["Option 1", "Option 2"] // Default model
     property int currentIndex: 0
 
-    // Colors using system palette
-    readonly property color backgroundColor: palette.light
-    readonly property color selectedColor: palette.highlight
-    readonly property color textColor: palette.buttonText
-    readonly property color selectedTextColor: palette.highlightedText
-
-    // System palette
-    SystemPalette {
-        id: palette
-    }
+    // Colors from the Material theme
+    readonly property bool darkMode: Material.theme === Material.Dark
+    readonly property color backgroundColor: darkMode ? "#2c2c30" : "#e9e9ee"
+    readonly property color selectedColor: Material.accent
+    readonly property color textColor: Material.foreground
+    readonly property color selectedTextColor: "white"
 
     // Internal properties
-    padding: 6
-    implicitHeight: 32
-    // Removed: implicitWidth: Math.max(200, model.length * 100)
+    padding: 4
+    implicitWidth: 320
+    implicitHeight: 40
+    font.pixelSize: 13
 
     // Set focus policy to enable keyboard navigation
     focusPolicy: Qt.StrongFocus
@@ -34,53 +32,70 @@ Control {
     background: Rectangle {
         radius: height / 2
         color: root.backgroundColor
-        border.width: root.activeFocus ? 1 : 0
+        border.width: root.activeFocus ? 2 : 0
         border.color: root.selectedColor
     }
 
-    contentItem: Row {
-        spacing: root.padding
+    contentItem: Item {
+        // Sliding selection pill
+        Rectangle {
+            id: selectionPill
+            readonly property real segmentWidth: parent.width / Math.max(1, root.model.length)
+            x: segmentWidth * root.currentIndex
+            width: segmentWidth
+            height: parent.height
+            radius: height / 2
+            color: root.selectedColor
+            visible: root.currentIndex >= 0 && root.currentIndex < root.model.length
 
-        Repeater {
-            model: root.model
+            Behavior on x {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
+        }
 
-            delegate: Button {
-                id: segmentButton
-                required property int index
-                required property string modelData
-                text: modelData
-                // Removed: width: (root.availableWidth - (root.model.length - 1) * root.padding) / root.model.length
-                height: root.availableHeight
-                focusPolicy: Qt.NoFocus // Let the root control handle focus
+        Row {
+            anchors.fill: parent
 
-                // Add explicit text color
-                contentItem: Text {
-                    text: segmentButton.text
-                    font: segmentButton.font
-                    color: root.currentIndex === segmentButton.index ? root.selectedTextColor : root.textColor
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 2
-                    rightPadding: 2
-                    elide: Text.ElideRight
-                }
+            Repeater {
+                model: root.model
 
-                background: Rectangle {
-                    radius: height / 2
-                    color: root.currentIndex === segmentButton.index ? root.selectedColor : "transparent"
-                    border.width: 0
+                delegate: AbstractButton {
+                    id: segmentButton
+                    required property int index
+                    required property string modelData
+                    text: modelData
+                    width: selectionPill.segmentWidth
+                    height: parent.height
+                    focusPolicy: Qt.NoFocus // Let the root control handle focus
+                    font: root.font
+                    hoverEnabled: true
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 600
-                            easing.type: Easing.OutQuad
+                    contentItem: Text {
+                        text: segmentButton.text
+                        font.pixelSize: segmentButton.font.pixelSize
+                        font.weight: root.currentIndex === segmentButton.index ? Font.DemiBold : Font.Normal
+                        color: root.currentIndex === segmentButton.index ? root.selectedTextColor : root.textColor
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 4
+                        rightPadding: 4
+                        elide: Text.ElideRight
+
+                        Behavior on color {
+                            ColorAnimation { duration: 150 }
                         }
                     }
-                }
 
-                onClicked: {
-                    if (root.currentIndex !== index) {
-                        root.currentIndex = index;
+                    background: Rectangle {
+                        radius: height / 2
+                        color: root.textColor
+                        opacity: segmentButton.hovered && root.currentIndex !== segmentButton.index ? 0.06 : 0
+                    }
+
+                    onClicked: {
+                        if (root.currentIndex !== index) {
+                            root.currentIndex = index;
+                        }
                     }
                 }
             }
@@ -107,7 +122,7 @@ Control {
             event.accepted = true;
         } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
             const index = event.key - Qt.Key_1;
-            if (index <= root.model.length) {
+            if (index < root.model.length) {
                 root.currentIndex = index;
                 event.accepted = true;
             }

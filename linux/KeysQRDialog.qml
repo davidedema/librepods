@@ -2,16 +2,16 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Window 2.15
+import QtQuick.Controls.Material
 
-Window {
+ApplicationWindow {
     id: root
     title: "Magic Cloud Keys QR Code"
     flags: Qt.Dialog
     modality: Qt.WindowModal
 
-    // Use system palette for dynamic theming
-    SystemPalette { id: systemPalette }
-    color: systemPalette.window // Background adapts to theme
+    Material.theme: Material.System
+    Material.accent: Material.Blue
 
     width: Math.min(Screen.width * 0.8, 300)
     height: Math.min(Screen.height * 0.7, 350)
@@ -30,9 +30,8 @@ Window {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: width
-            radius: 4
-            color: systemPalette.base
-            border.color: systemPalette.mid
+            radius: 12
+            color: "white" // QR codes scan best on white
 
             Image {
                 id: qrCodeImage
@@ -51,7 +50,7 @@ Window {
                     anchors.centerIn: parent
                     visible: qrCodeImage.status === Image.Error
                     text: "Failed to generate QR code"
-                    color: systemPalette.text // Dynamic text color
+                    color: "black"
                 }
             }
         }
@@ -62,7 +61,6 @@ Window {
             text: "Scan this QR code to transfer\nthe Magic Cloud Keys to another device"
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
-            color: systemPalette.text // Adapts to dark/light mode
             font.pixelSize: 14
         }
     }
