@@ -51,7 +51,7 @@ void MediaController::handleEarDetection(EarDetection *earDetection)
 
   if (shouldPause && isActiveOutputDeviceAirPods())
   {
-    if (getCurrentMediaState() == Playing)
+    if (!getPlayingMediaPlayers().isEmpty())
     {
       LOG_DEBUG("Pausing playback for ear detection");
       pause();
@@ -97,7 +97,7 @@ void MediaController::followMediaChanges() {
 bool MediaController::isActiveOutputDeviceAirPods() {
   QString defaultSink = m_pulseAudio->getDefaultSink();
   LOG_DEBUG("Default sink: " << defaultSink);
-  return defaultSink.contains(connectedDeviceMacAddress);
+  return QString(defaultSink).replace(":", "_").contains(QString(connectedDeviceMacAddress).replace(":", "_"), Qt::CaseInsensitive);
 }
 
 void MediaController::handleConversationalAwareness(const QByteArray &data) {
