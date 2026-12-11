@@ -9,6 +9,46 @@
 [![GitHub contributors](https://img.shields.io/github/contributors/kavishdevar/librepods)](https://github.com/kavishdevar/librepods/graphs/contributors)
 
 
+## About this fork
+
+This fork, on the [`linux/qt-modern-ui`](https://github.com/davidedema/librepods/tree/linux/qt-modern-ui) branch (based on upstream `linux/rust`), changes the **Qt Linux app** (`linux/`). It has a redesigned iOS-style interface and fixes several bugs I hit on my own machine (Ubuntu, GNOME on Wayland, PipeWire).
+
+### New UI
+
+| Before | After |
+| :---: | :---: |
+| <img src="linux/imgs/main-app.png" width="320" alt="Old UI"> | <img src="linux/imgs/modern-ui/main-light.png" width="320" alt="New UI"> |
+
+| Main (light) | Main (dark) | Settings (light) | Settings (dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="linux/imgs/modern-ui/main-light.png" width="200"> | <img src="linux/imgs/modern-ui/main-dark.png" width="200"> | <img src="linux/imgs/modern-ui/settings-light.png" width="200"> | <img src="linux/imgs/modern-ui/settings-dark.png" width="200"> |
+
+**UI changes**
+
+- **Material style that follows the system theme.** The app uses Qt Quick Controls Material, so it looks the same on every desktop and switches between light and dark with the system. Before, it fell back to the plain Basic/Fusion style.
+- **Built-in title bar.** The window has no system title bar. The app header is the title bar: drag it to move the window and double-click it to maximize. It has its own minimize and close-to-tray buttons, rounded corners and resizable edges.
+- **Grouped cards.** Content is grouped into cards with gray section headers and thin row dividers, like iOS Settings.
+- **iOS-style controls**
+  - Switches with a green track and a sliding white knob
+  - A segmented noise-control selector with a sliding highlight
+  - A pull-down picker with ⌃⌄ arrows and a ✓ menu (for the pause behavior)
+  - A `− | +` stepper (for retry attempts)
+  - Borderless rounded text fields, capsule buttons and blue action rows
+- **Battery indicator and QR dialog** follow the app theme instead of the system palette, so they stay readable in dark mode.
+- **White tray battery icon**, so it shows up on dark panels such as the GNOME top bar.
+
+### Bug fixes
+
+- **App freezing on PulseAudio errors** (`media/pulseaudiocontroller.cpp`). The sink/card info callbacks only woke the main loop on `eol > 0` (end of list). On an error reply (`eol < 0`, e.g. a sink or card that doesn't exist yet), `waitForOperation()` waited forever. It now signals on `eol != 0`.
+- **Ear detection never pausing on PipeWire** (`media/mediacontroller.cpp`). The default sink was matched against the AirPods MAC with an exact, case-sensitive substring check, which failed on PipeWire sink names. The match now ignores `:` / `_` separators and letter case.
+- **Pause skipped with several media players** (`media/mediacontroller.cpp`). Ear detection only checked the "current" player's status, so it could skip pausing while another MPRIS player was playing. It now checks every MPRIS player, the same way `pause()` already did.
+
+### Building
+
+Same as upstream (see [`linux/README.md`](linux/README.md)). The only new dependency is the Qt Quick Controls 2 module (`Qt6::QuickControls2`), which ships with the Qt declarative packages already listed there.
+
+---
+
 ## What is LibrePods?
 
 LibrePods unlocks Apple's exclusive AirPods features on non-Apple devices. Get access to noise control modes, adaptive transparency, ear detection, hearing aid, customized transparency mode, battery status, and more - all the premium features you paid for but Apple locked to their ecosystem.

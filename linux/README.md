@@ -11,6 +11,14 @@ A native Linux application to control your AirPods, with support for:
    - Supports setting the values for left and right hearing aids (this is not a hearing test! you need to have an audiogram to set the values)
 - Seamless handoff between Android and Linux
 
+## Screenshots (this fork)
+
+| Main (light) | Main (dark) | Settings (light) | Settings (dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="imgs/modern-ui/main-light.png" width="200"> | <img src="imgs/modern-ui/main-dark.png" width="200"> | <img src="imgs/modern-ui/settings-light.png" width="200"> | <img src="imgs/modern-ui/settings-dark.png" width="200"> |
+
+This fork redesigns the interface in an iOS style (Material base, follows the system light/dark theme, built-in title bar) and fixes a few PulseAudio/PipeWire bugs. See [About this fork](../README.md#about-this-fork) for the full list.
+
 ## Prerequisites
 
 1. Your phone's Bluetooth MAC address (can be found in Settings > About Device)
